@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#09090b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="抖音全屏">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icons/app-192.png">
+  <link rel="stylesheet" href="./styles.css">
+  <title>抖音全屏工作台</title>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div><p class="eyebrow">DOUYIN WEB APP</p><h1>抖音全屏工作台</h1></div>
+      <span id="app-status" class="status-pill">独立模式</span>
+    </header>
+
+    <section class="hero panel">
+      <div class="hero-copy">
+        <p class="eyebrow">QUICK LAUNCH</p>
+        <h2>进入抖音</h2>
+        <p>在独立窗口中打开抖音网页版。此工作台不会绕过 iOS 的跨域与扩展隔离限制。</p>
+        <button id="launch-douyin" class="primary-button" type="button">打开抖音并连接诊断 <span>↗</span></button>
+        <p class="helper-text">需要先安装并启用「Douyin PWA Bridge Adapter」用户脚本。</p>
+      </div>
+      <div class="hero-mark" aria-hidden="true">抖</div>
+    </section>
+
+    <nav class="tabs" aria-label="工作台导航">
+      <button class="tab active" data-tab="overview">概览</button>
+      <button class="tab" data-tab="settings">设置</button>
+      <button class="tab" data-tab="diagnostics">诊断</button>
+      <button class="tab" data-tab="logs">日志</button>
+    </nav>
+
+    <section id="view-overview" class="view active">
+      <div class="section-heading"><div><p class="eyebrow">SYSTEM STATUS</p><h2>运行概览</h2></div><button id="refresh-status" class="quiet-button">刷新</button></div>
+      <div class="stat-grid">
+        <article class="stat-card"><span>显示模式</span><strong id="display-mode">检测中</strong><small>standalone / browser</small></article>
+        <article class="stat-card"><span>存储状态</span><strong id="storage-status">检测中</strong><small>设置保存在本机</small></article>
+        <article class="stat-card"><span>脚本桥接</span><strong id="bridge-status">未连接</strong><small>等待用户脚本适配</small></article>
+      </div>
+      <article class="panel note-panel">
+        <h3>当前阶段边界</h3>
+        <ul>
+          <li>已提供 PWA 外壳、设置、诊断与日志导出。</li>
+          <li>抖音网页与本 App 属于不同来源，不能直接读取抖音页面内部播放器。</li>
+          <li>高清替换脚本需要通过支持的 Safari 扩展注入到抖音页面，再与工作台建立受控桥接。</li>
+        </ul>
+      </article>
+      <div class="section-heading"><div><p class="eyebrow">NEXT STEP</p><h2>安装到主屏幕</h2></div></div>
+      <article class="panel steps">
+        <p><b>1.</b> 用 Safari 打开部署后的工作台网址。</p>
+        <p><b>2.</b> 点击分享 →「添加到主屏幕」。</p>
+        <p><b>3.</b> 若出现「作为网页 App 打开」，将其开启后添加。</p>
+        <p><b>4.</b> 从主屏幕图标启动。顶部系统状态图标仍由 iOS 控制。</p>
+      </article>
+    </section>
+
+    <section id="view-settings" class="view">
+      <div class="section-heading"><div><p class="eyebrow">PREFERENCES</p><h2>设置</h2></div><button id="reset-settings" class="quiet-button danger-text">恢复默认</button></div>
+      <article class="panel settings-list">
+        <label class="setting-row"><span><b>启动时打开抖音</b><small>工作台启动后尝试打开抖音新标签页</small></span><input id="auto-open" type="checkbox"></label>
+        <label class="setting-row"><span><b>启用诊断日志</b><small>记录本工作台的状态与错误，不读取抖音页面内容</small></span><input id="diagnostics-enabled" type="checkbox"></label>
+        <label class="setting-row"><span><b>保留最近日志</b><small>本机最多保留 300 条</small></span><select id="log-level"><option value="errors">仅错误</option><option value="normal">标准</option><option value="verbose">详细</option></select></label>
+        <label class="setting-row"><span><b>界面紧凑模式</b><small>减少面板间距</small></span><input id="compact-mode" type="checkbox"></label>
+      </article>
+      <p class="helper-text">设置仅保存在当前设备浏览器的 localStorage 中。清除网站数据会清空设置与日志。</p>
+    </section>
+
+    <section id="view-diagnostics" class="view">
+      <div class="section-heading"><div><p class="eyebrow">DIAGNOSTICS</p><h2>诊断面板</h2></div><button id="run-diagnostics" class="quiet-button">重新检测</button></div>
+      <div id="diagnostic-results" class="diagnostic-list" aria-live="polite"></div>
+      <article class="panel">
+        <h3>桥接状态</h3>
+        <p class="helper-text">只有通过工作台打开抖音，并且 Safari 用户脚本扩展成功注入适配器时，桥接才可能建立。iOS 若将链接移交到独立 Safari 窗口，连接可能不可用。</p>
+        <button id="send-ping" class="quiet-button" type="button">发送诊断 Ping</button>
+        <pre id="bridge-detail">bridge: waiting
+protocol: douyin-pwa-bridge / v1
+transport: window.postMessage
+adapter: not connected</pre>
+      </article>
+    </section>
+
+    <section id="view-logs" class="view">
+      <div class="section-heading"><div><p class="eyebrow">LOCAL EVENTS</p><h2>运行日志</h2></div><div class="inline-actions"><button id="export-logs" class="quiet-button">导出 JSON</button><button id="clear-logs" class="quiet-button danger-text">清空</button></div></div>
+      <div id="log-list" class="log-list"><p class="empty-state">暂无日志</p></div>
+    </section>
+
+    <footer><span>Version 0.1.0 · PWA shell</span><span>本机诊断，不采集账号信息</span></footer>
+  </main>
+  <script src="./app.js" defer></script>
+</body>
+</html>
